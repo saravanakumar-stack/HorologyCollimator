@@ -743,21 +743,29 @@
     ctx.restore();
   }
 
-  function render() {
-    const dpr = window.devicePixelRatio || 1;
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const rect = canvas.getBoundingClientRect();
-    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
     }
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, rect.width, rect.height);
-
     const minDim = Math.min(rect.width, rect.height);
     viewScale = Math.max(0.45, minDim / 600);
     centerX = rect.width / 2;
     centerY = rect.height / 2;
+    return { dpr, rect };
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  function render() {
+    const { dpr, rect } = resizeCanvas();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
 
     const sx = shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
     const sy = shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
