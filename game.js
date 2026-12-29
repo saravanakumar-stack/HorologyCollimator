@@ -851,9 +851,13 @@
 
   // UI Button Wiring
   document.getElementById("btn-play").addEventListener("click", () => loadLevel(0, false));
+  document.getElementById("btn-menu-sfx").addEventListener("click", (e) => {
+    const on = window.horologyAudio.toggleSfx();
+    e.currentTarget.textContent = `SFX: ${on ? "ON" : "OFF"}`;
+  });
   document.getElementById("btn-menu-music").addEventListener("click", (e) => {
     const on = window.horologyAudio.toggleMusic();
-    e.currentTarget.textContent = `AUDIO: ${on ? "ON" : "OFF"}`;
+    e.currentTarget.textContent = `MUSIC: ${on ? "ON" : "OFF"}`;
   });
   document.getElementById("btn-sfx").addEventListener("click", (e) => {
     const on = window.horologyAudio.toggleSfx();
