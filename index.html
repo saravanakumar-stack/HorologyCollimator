@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Horology Collimator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">CALIBRE</span>
+          <span id="hud-level" class="hud-value">I / V</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0000</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">TIME</span>
+          <span id="hud-timer" class="hud-value">02:00</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-pill ratchet-pill" title="Every 3rd collimator activation reverses adjacent conveyors">
+          <span class="hud-label">REVERSAL</span>
+          <div id="ratchet-dots" class="ratchet-dots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <span id="hud-activates" class="hud-sub">0/3</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">APERTURES</span>
+          <span id="hud-targets" class="hud-value">0 / 1</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">INTEGRITY</span>
+          <div class="integrity-bar">
+            <div id="integrity-fill" class="integrity-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-sfx" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">SFX</button>
+        <button id="btn-music" class="icon-btn" title="Toggle Watch Ambience" aria-label="Toggle Watch Ambience">♪</button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">❚❚</button>
+      </div>
+    </header>
+
+    <!-- Main Pocketwatch Canvas Stage -->
+    <main id="stage">
+      <canvas id="game-canvas" aria-label="Horology Collimator Pocketwatch Board"></canvas>
+
+      <!-- Subtle Educational Banner at bottom of stage -->
+      <div id="hint-banner" class="hint-banner hidden">
+        <span id="hint-text">Click a brass escapement collimator to rotate &amp; narrow the beam.</span>
+      </div>
+
+      <!-- Mobile / Keyboard Quick Controls -->
+      <div id="touch-bar" class="touch-bar hidden">
+        <button id="btn-prev-node" class="brass-btn small">◀ Prev Node</button>
+        <button id="btn-activate-node" class="brass-btn primary small">⟳ Activate Collimator</button>
+        <button id="btn-next-node" class="brass-btn small">Next Node ▶</button>
+      </div>
+
+      <!-- Title / Menu Overlay -->
+      <section id="overlay-menu" class="overlay">
+        <div class="panel menu-panel">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+          <p class="eyebrow">ANTIQUE OPTICS &amp; MECHANICAL PUZZLE</p>
+          <h1 class="title">HOROLOGY<br />COLLIMATOR</h1>
+          <div class="divider"><span>✦</span></div>
+          <p class="subtitle">
+            Narrow divergent light beams through brass <strong>escapement-pallet collimators</strong> and align parallel rays into the ruby target apertures.
+          </p>
+          <ul class="rules-list">
+            <li><span class="badge">CLICK / TAP</span> Rotate &amp; narrow a collimator node (also <kbd>Tab</kbd> + <kbd>Space</kbd>)</li>
+            <li><span class="badge">EVERY 3RD</span> Activation automatically reverses adjacent conveyor belts</li>
+            <li><span class="badge">AVOID</span> Slipping blued-steel mainspring coils that drain watch integrity</li>
+          </ul>
+          <div class="btn-row">
+            <button id="btn-play" class="brass-btn primary">WIND &amp; BEGIN</button>
+            <button id="btn-menu-music" class="brass-btn">AUDIO: ON</button>
+          </div>
+          <div class="level-select-row">
+            <span class="hud-label">SELECT CALIBRE</span>
+            <div id="level-buttons" class="level-buttons"></div>
+          </div>
+          <p class="best-score">HIGHEST CALIBRATION SCORE: <span id="menu-best">0000</span></p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="panel compact-panel">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+          <p class="eyebrow">ESCAPEMENT ARRESTED</p>
+          <h2 class="panel-title">PAUSED</h2>
+          <div class="divider"><span>✦</span></div>
+          <div id="pause-fact" class="fact-box"></div>
+          <div class="btn-col">
+            <button id="btn-resume" class="brass-btn primary">RESUME</button>
+            <button id="btn-pause-restart" class="brass-btn">RESTART CALIBRE</button>
+            <button id="btn-pause-menu" class="brass-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete / Victory Overlay -->
+      <section id="overlay-victory" class="overlay hidden">
+        <div class="panel compact-panel">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+          <p id="victory-eyebrow" class="eyebrow">APERTURES LOCKED</p>
+          <h2 id="victory-title" class="panel-title">CALIBRE COMPLETE</h2>
+          <div class="divider"><span>✦</span></div>
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="hud-label">TIME LEFT</span>
+              <span id="stat-time" class="hud-value">00:00</span>
+            </div>
+            <div class="stat">
+              <span class="hud-label">ACTIVATIONS</span>
+              <span id="stat-acts" class="hud-value">0</span>
+            </div>
+            <div class="stat">
+              <span class="hud-label">SCORE</span>
+              <span id="stat-score" class="hud-value">0000</span>
+            </div>
+          </div>
+          <div id="victory-fact" class="fact-box"></div>
+          <div class="btn-row">
+            <button id="btn-next-level" class="brass-btn primary">NEXT CALIBRE</button>
+            <button id="btn-victory-replay" class="brass-btn">REPLAY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay hidden">
+        <div class="panel compact-panel">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+          <p class="eyebrow danger-text">MAINSPRING UNWOUND</p>
+          <h2 class="panel-title">CALIBRATION FAILED</h2>
+          <div class="divider"><span>✦</span></div>
+          <p id="gameover-reason" class="subtitle">The pocketwatch lost integrity before the beams aligned.</p>
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="hud-label">CALIBRE</span>
+              <span id="go-level" class="hud-value">I</span>
+            </div>
+            <div class="stat">
+              <span class="hud-label">SCORE</span>
+              <span id="go-score" class="hud-value">0000</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-go-retry" class="brass-btn primary">TRY AGAIN</button>
+            <button id="btn-go-menu" class="brass-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
