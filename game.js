@@ -433,6 +433,20 @@
   }
 
   function drawPocketwatchCase() {
+    // Pocketwatch winding crown & bow ring at top
+    ctx.save();
+    ctx.strokeStyle = "#c9973e";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(0, -WATCH_RADIUS - 42, 16, Math.PI * 0.2, Math.PI * 0.8, true);
+    ctx.stroke();
+    ctx.fillStyle = "#8a5c1d";
+    ctx.fillRect(-10, -WATCH_RADIUS - 36, 20, 14);
+    ctx.strokeStyle = "#f3d27a";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-10, -WATCH_RADIUS - 36, 20, 14);
+    ctx.restore();
+
     // Outer brass bezel
     const outerGrad = ctx.createRadialGradient(-60, -80, 40, 0, 0, WATCH_RADIUS + 34);
     outerGrad.addColorStop(0, "#f5d784");
