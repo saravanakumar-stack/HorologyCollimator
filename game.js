@@ -125,7 +125,7 @@
 
   function updateHud() {
     if (!currentLevel) return;
-    hudLevel.textContent = `${currentLevel.roman} / V`;
+    hudLevel.textContent = `${currentLevel.roman} / IV`;
     hudScore.textContent = String(Math.floor(score)).padStart(4, "0");
     hudTimer.textContent = formatTime(timeLeft);
     const mod = activations % 3;
@@ -474,9 +474,10 @@
       ctx.fillText(numerals[i], Math.cos(a) * 234, Math.sin(a) * 234);
     }
 
-    // Animated background gears
+    // Animated background gears (scaled by level gearSpeedMult)
+    const gMult = (currentLevel && currentLevel.gearSpeedMult) ? currentLevel.gearSpeedMult : 1;
     for (const g of bgGears) {
-      drawGear(g.x, g.y, g.r, g.teeth, elapsed * g.speed, g.color);
+      drawGear(g.x, g.y, g.r, g.teeth, elapsed * g.speed * gMult, g.color);
     }
 
     // Anchor screws
